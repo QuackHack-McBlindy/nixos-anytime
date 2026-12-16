@@ -14,7 +14,7 @@
 </div>
 
 
-# **Offline & Automatic NixOS Installation for Your Flake via USB**
+# **Automated & Offline Flake Installer via USB **
 
 NixOS-anytime provides a flake that builds a completely offline ISO installer for a user provided flake.<br>
 No need for a monitor or keyboard to be plugged in.<br>
