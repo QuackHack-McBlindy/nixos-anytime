@@ -11,7 +11,7 @@
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [ "x86_64-linux" ];
-      perSystem = { config, system, pkgs, ... }: {
+      perSystem = { config, system, pkgs, inputs, ... }: {
         _module.args.pkgs = import inputs.nixpkgs {
           inherit system;
           config.allowUnfree = true;
@@ -40,6 +40,17 @@
               -cdrom ${config.packages.installer-iso}/iso/*.iso \
               -hda "$disk"
           '';
+        };
+
+        apps = {
+          default = {
+            type = "app";
+            program = pkgs.writeShellScript "nixos-anytime" ''
+              set -euo pipefail
+              export NIXOS_ANYTIME_SELF="${inputs.self.outPath}"
+              exec ${pkgs.bash}/bin/bash ${./build.sh} "$@"
+            '';
+          };
         };
 
         checks = {

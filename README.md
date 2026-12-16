@@ -14,7 +14,7 @@
 </div>
 
 
-# **Automated & Offline Flake Installer via USB **
+# **Automated & Offline Flake Installer via USB**
 
 NixOS-anytime provides a flake that builds a completely offline ISO installer for a user provided flake.<br>
 No need for a monitor or keyboard to be plugged in.<br>
@@ -52,18 +52,10 @@ The user provided flake must have the following in it's hosts `configuration.nix
 > __The USB will remove everything currently on disk!__ <br>
 
 
-**1: Clone this repository**<br>
+**1: Build the installer**<br>
 
 ```bash
-git clone https://github.com/quackhack-mcblindy/nixos-anytime.git
-cd nixos-anytime  
-```
-
-
-**2: Build the installer**<br>
-
-```bash
-sudo bash build.sh \
+nix run github:QuackHack-McBlindy/nixos-anytime -- \
   --user "username" \                          # username on machine
   --host "hostname" \                          # machine to install
   --flake "github:user/repo" \                 # your flake github repo
@@ -71,7 +63,7 @@ sudo bash build.sh \
   --secret-file "/var/lib/sops-nix/keys.txt"   # key used for secrets
 ``` 
 
-**3: Pre-flash check**<br>
+**2: Pre-flash check**<br>
 
 Ensure that your built ISO version match your hosts `system.stateVersion`, if it does not you must update it inside your flake and rebuild the ISO.<br>
 The ISO version is in the filename.<br>
@@ -82,7 +74,7 @@ Run:<br>
 ls result/iso
 ```
 
-**4: Flash to USB**<br>
+**3: Flash to USB**<br>
 
 ```bash
 # dd result to flash drive (replace sdX)

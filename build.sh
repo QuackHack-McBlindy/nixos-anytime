@@ -31,4 +31,4 @@ fi
 
 export INSTALL_USER INSTALL_HOST INSTALL_FLAKE_URL INSTALL_SECRET_PATH INSTALL_SECRET_FILE
 
-nix build .#installer-iso --impure
+nix build "${NIXOS_ANYTIME_SELF:-.}#installer-iso" --impure
