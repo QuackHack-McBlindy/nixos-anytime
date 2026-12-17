@@ -58,7 +58,7 @@ in {
     after = [ "network.target" "polkit.service" ];
     path = [ "/run/current-system/sw/" ];
     script = with pkgs; ''
-      # this is just for debugging purposes, can be removed when it all works
+      # for debugging
       echo 'journalctl -fb -n100 -uinstall' >> ~nixos/.bash_history
 
       set -euxo pipefail
@@ -115,6 +115,7 @@ in {
       ''}
       chmod -R 755 /mnt/etc/nixos
 
+      # transfer the secret key
       ${lib.optionalString (secret != "") ''
         umask 077
         mkdir -p "$(dirname /mnt${secretPath})"
@@ -122,8 +123,7 @@ in {
         chmod 600 /mnt${secretPath}
       ''}
 
-      # add parameters so that nix does not try to contact a cache as we expect
-      # to be offline anyway
+      # don't use cache as it's offline anyways
       ${config.system.build.nixos-install}/bin/nixos-install \
         --system ${evaluatedSystem.config.system.build.toplevel} \
         --no-root-passwd \

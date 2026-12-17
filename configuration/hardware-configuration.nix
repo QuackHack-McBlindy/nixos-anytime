@@ -1,6 +1,9 @@
-{ config, modulesPath, lib, ... }:
-
-{
+{ 
+  config,
+  modulesPath,
+  lib,
+  ...
+} : {
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
   hardware.enableAllFirmware = true;
 

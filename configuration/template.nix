@@ -1,8 +1,15 @@
-{ lib, user ? "nix", host ? "nixos", ssid ? "", wifipass ? "", publickey ? "" }:
-let
+{ 
+  lib,
+  user
+  ?
+  "nix",
+  host ? "nixos",
+  ssid ? "",
+  wifipass ? "",
+  publickey ? ""
+} : let
   enableWifi = ssid != "" && wifipass != "";
-in
-{
+in {
   
   users.users.${user} = {
     isNormalUser = true;
@@ -32,5 +39,5 @@ in
         };
       };
     })
-  ];
-}
+    
+  ];}

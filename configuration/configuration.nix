@@ -16,7 +16,6 @@ let
 in {
   imports = [
     ./hardware-configuration.nix
-    ./modules/gdm-logo.nix
     ./modules/gnome-background.nix
     dynamicConfig
   ];
@@ -85,15 +84,11 @@ in {
   console.keyMap = "sv-latin1";
 
 
-
   customization = {
-    gdm-logo.enable = true;
     gnome-background.enable = true;
   };
 
   hardware.opengl = {
-    # this fixes the "glXChooseVisual failed" bug,
-    # https://github.com/NixOS/nixpkgs/issues/47932
     enable = true;
     driSupport32Bit = true;
   };

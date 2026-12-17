@@ -1,8 +1,11 @@
-{ pkgs, config, lib, ... }:
-let
+{ 
+  pkgs,
+  config,
+  lib,
+  ...
+} : let
   cfg = config.customization.gnome-background;
-in
-{
+in {
   options.customization.gnome-background = {
     enable = lib.mkEnableOption "GNOME custom background setter";
     backgroundFile = lib.mkOption {
@@ -19,5 +22,5 @@ in
         picture-uri='file://${cfg.backgroundFile}'
       '';
     };
-  };
-}
+    
+  };}
