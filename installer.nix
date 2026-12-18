@@ -27,7 +27,11 @@ in {
     "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
   ];
 
-  isoImage.isoName = lib.mkForce "nixos-auto-installer-${config.system.nixos.label}-${pkgs.stdenv.hostPlatform.system}.iso";
+  boot.kernelParams = [ "console=tty0" "console=ttyS0" ];
+
+
+  image.fileName = "nixos-auto-installer-${config.system.nixos.label}-${pkgs.stdenv.hostPlatform.system}.iso";
+  
   services.getty.helpLine = ''
      ▄      ▄        █▀▀▀▀█ █▀▀▀▀█     ▄▄▄▄▄▄        ▄▄▄▄▄▄             ▄▄▄▄▄▄▄▄                              ▄▄▄▄▄             ▄      ▄          ▄▄      ▄▄▄▄   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄       █▀▀▀▀█        ▄▄▄   ▄▄               ▄▄▄▄▄▄▄▄     
  ▄▄▀▀▒▄▄    ▓▀▄▄    █░▓▒░█  █░▓▒░▓     ██▓▒░▓    ▄▄▀▀▒▓███▒▀▀▄▄     ▄▀▀▀▒▓████▓▒▀▀▄▄                      ▄▄▀▀▒▓███▀▀▄▄     ▄▄▀▀▒▄▄    ▓▀▄▄      █▒░█    ███▓▒▓  █░░░▒▓██▓▒░░▒▒▀▀▀▄  █░▓▒░█     ▄▄▀▀▒▓ ▀▄▀██▀▀▄▄       ▄▄▀▀▒▓████▓▒▀▀▀▄▄
@@ -64,12 +68,11 @@ in {
       set -euxo pipefail
 
       wait-for() {
-        for _ in seq 10; do
-          if $@; then
-            break
-          fi
+        for _ in $(seq 10); do
+          if "$@"; then return 0; fi
           sleep 1
         done
+        return 1
       }
 
       dev=/dev/sda

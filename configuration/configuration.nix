@@ -5,13 +5,12 @@
   ...
 } @ args: 
 let
+  installUser = builtins.getEnv "INSTALL_USER";
   dynamicConfig = import ./template.nix {
     inherit lib;
-    user = builtins.getEnv "INSTALL_USER";
-    host = builtins.getEnv "INSTALL_HOST";
-    ssid = builtins.getEnv "INSTALL_SSID";
-    wifipass = builtins.getEnv "INSTALL_WIFI_PASS";
-    publickey = builtins.getEnv "INSTALL_PUBKEY";
+    user        = installUser;
+    host        = builtins.getEnv "INSTALL_HOST";
+    publickey   = builtins.getEnv "INSTALL_PUBKEY";
   };
 in {
   imports = [
@@ -20,15 +19,22 @@ in {
     dynamicConfig
   ];
 
-  nixpkgs.config.permittedInsecurePackages = [
-    "broadcom-sta-6.30.223.271-63-7.3.8"
-  ];
+
+
+  nixpkgs.config.allowInsecurePredicate = p:
+    builtins.elem (p.pname or "") [ "broadcom-sta" ];
+
+
+  #nixpkgs.config.permittedInsecurePackages = [
+  #  "broadcom-sta-6.30.223.271-63-7.3.8"
+  #];
 
   nixpkgs.config.allowUnfree = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
   boot.extraModprobeConfig = "options kvm-intel nested=Y";
+  boot.kernelParams = [ "console=tty0" "console=ttyS0" ];
 
   hardware.cpu.intel.updateMicrocode = pkgs.stdenv.isx86_64;
   hardware.enableAllFirmware = true;
@@ -70,8 +76,10 @@ in {
 
   systemd.services."getty@tty1".enable = true;
   systemd.services."autovt@tty1".enable = true;
-  services.xserver.displayManager.autoLogin.enable = true;
-  services.xserver.displayManager.autoLogin.user = builtins.getEnv "INSTALL_USER";
+  services.xserver.displayManager.autoLogin = lib.mkIf (installUser != "") {
+    enable = true;
+    user   = installUser;
+  };
   services.xserver = {
     desktopManager.gnome.enable = true;
     displayManager.gdm.enable = true;

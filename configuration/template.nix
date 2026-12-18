@@ -1,43 +1,23 @@
 { 
   lib,
-  user
-  ?
-  "nix",
+  user ? "",
   host ? "nixos",
-  ssid ? "",
-  wifipass ? "",
   publickey ? ""
 } : let
-  enableWifi = ssid != "" && wifipass != "";
+  enableUser = user != "";
 in {
-  
-  users.users.${user} = {
-    isNormalUser = true;
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-      "kvm"
-    ];
-    initialPassword = "";
-    openssh.authorizedKeys.keys = [ publickey ];
+  users = lib.optionalAttrs enableUser {
+    users.${user} = {
+      isNormalUser = true;
+      extraGroups = [ "wheel" "networkmanager" "kvm" ];
+      initialPassword = "";
+      openssh.authorizedKeys.keys = lib.optionals (publickey != "") [ publickey ];
+    };
   };
 
-  networking = lib.mkMerge [
-    {
-      hostName = host;
-    }
+  networking.hostName = lib.mkIf (host != "") host;
 
-    (lib.mkIf enableWifi {
-      networkmanager.wifi.backend = "iwd";
-      wireless = {
-        networks.${ssid}.psk = wifipass;
-        iwd = {
-          enable = true;
-          settings = {
-            Settings.AutoConnect = true;
-          };
-        };
-      };
-    })
+  warnings = lib.optionals (!enableUser) [
+    "INSTALL_USER is empty: no user created. Pass --user or --flake."
     
   ];}
